@@ -79,8 +79,8 @@ def mapper(keys, data_fields, people_info):
 
     if data_fields["flag"] != "":
         print("**********Dataset has the following flag ***", data_fields["flag"], "***")
-    if ":" not in data_fields["f_start"] or ":" not in data_fields["f_stop"]:
-        print("\n***********Time is formatted incorrectly. Thanks csv. Change start/stop format to time.")
+    if ":" not in data_fields["f_start"] or ":" not in data_fields["f_stop"] or len(data_fields["f_start"]) != 5 or len(data_fields["f_stop"]) != 5:
+        print("\n***********Time is formatted incorrectly. Thanks csv formatting. Please reformat to 24 hour HH:MM\n Start: ", (data_fields["f_start"]), " Stop: ", (data_fields["f_stop"]))
 
     return keys
 

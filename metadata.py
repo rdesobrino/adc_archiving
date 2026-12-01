@@ -53,11 +53,11 @@ if  __name__ == "__main__":
             template = template.read()
 
         with open(os.path.join(cwd, r"lib\adc_eml_keys.csv"), "r") as f:
-            keys = {}                       ## so this is necessary so that values will be empty strings by default
-            f.readline()                    ## which is important but is also annoying to go back and forth from the csv
-            for line in f.readlines():      ## which admittedly is also supposed to be a place for data documentation
-                keys[line.split(",")[0]] = ""
-
+            keys = {}                          ## so this is necessary so that values will be empty strings by default
+            f.readline()                       ## which is important but is also annoying to go back and forth from the csv
+            for line in f.readlines():         ## which admittedly is also supposed to be a place for data documentation
+                keys[line.split(",")[0]] = ""  ## ok fine
+                                               ## todo, build out documentation in adc_eml_keys.csv
         with open(os.path.join(cwd, "emls", fields_dic[dataset]["fname"] + ".xml"), "w") as eml:
             print("Processing ", dataset)
             mapped = mapping.mapper(keys, fields_dic[dataset], people_info) ## map keys to appropriate values
