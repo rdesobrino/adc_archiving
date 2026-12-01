@@ -8,7 +8,7 @@ if  __name__ == "__main__":
     os.chdir(os.path.split(os.path.abspath(__file__))[0])
     cwd = os.getcwd()
 
-    parser = argparse.ArgumentParser(description="""Produce metadata xml for ToolikGIS drone products""")
+    parser = argparse.ArgumentParser(description="""Produce metadata xml for ToolikGIS drone products. Requires GDAL for execution""")
     parser.add_argument("-i", help=" : input csv file(s) to process")
     parser.add_argument("-o", help=" : Output metadata folder", default = os.path.join(cwd, "emls"))
     args = parser.parse_args()
@@ -38,20 +38,24 @@ if  __name__ == "__main__":
 
     for dataset in fields_dic: ## populate a dictionary with metadata for each raster dataset
         fields_dic[dataset]["tifs"] = {}
-        fprod = fields_dic[dataset]["fprod"].replace('"','')
-        for file in os.listdir(fprod):
-            file = os.path.join(fprod, file)
-            if file.upper().endswith('.TIF'):
-                fields_dic[dataset]["tifs"][file] = gdalinfo.get_gdal(file)  ## creates raster metadata file from gdal
+        try:
+            fprod = fields_dic[dataset]["fprod"].replace('"','')
+            for file in os.listdir(fprod):
+                file = os.path.join(fprod, file)
+                if file.upper().endswith('.TIF'):
+                    fields_dic[dataset]["tifs"][file] = gdalinfo.get_gdal(file)  ## creates raster metadata file from gdal
+        except KeyError:
+            print("\n!!!!!!!!!! The process errored on the below line. Does it contain any data? Very respectfully, please review and reformat your csv!!!!!!!!!!\n", fields_dic[dataset])
+            quit()
 
         with open(os.path.join(cwd, r"lib\adc_template_2026.xml"), "r") as template: ## TODO change to pcik tmeplate based on year?
             # print("You are using the 2026 template")
             template = template.read()
 
         with open(os.path.join(cwd, r"lib\adc_eml_keys.csv"), "r") as f:
-            keys = {}
-            f.readline()
-            for line in f.readlines():
+            keys = {}                       ## so this is necessary so that values will be empty strings by default
+            f.readline()                    ## which is important but is also annoying to go back and forth from the csv
+            for line in f.readlines():      ## which admittedly is also supposed to be a place for data documentation
                 keys[line.split(",")[0]] = ""
 
         with open(os.path.join(cwd, "emls", fields_dic[dataset]["fname"] + ".xml"), "w") as eml:
@@ -67,7 +71,6 @@ if  __name__ == "__main__":
             eml.write(template[start:nsf])
             if mapped["project_info"] != "":
                 eml.write(mapped["project_info"])
-            ## add spatialRaster objects for each tif
             data = template.find("</dataset>")
             eml.write(template[nsf:data])
 
@@ -75,7 +78,7 @@ if  __name__ == "__main__":
                 with open(fields_dic[dataset]['tifs'][raster]['txt'], "r") as data_template:
                     data_template = data_template.read()
                 for key in fields_dic[dataset]['tifs'][raster].keys():  ## replace keywords with values
-                    if key != 'bobo':  ## embarrassing
+                    if key != 'bobo':  ## embarrassing, but bobo is a list not a string and I don't want to redo this. yet.
                         data_template = data_template.replace(key, fields_dic[dataset]['tifs'][raster][key])
                 eml.write(data_template)
 
