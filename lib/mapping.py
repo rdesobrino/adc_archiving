@@ -7,7 +7,13 @@ def mapper(keys, data_fields, people_info):
             keys[key] = data_fields[key]
     keys["l_area"] = ", " + data_fields["l_area"]
     keys["date_desc"] = format.date_descr(data_fields["date"])
+    if len(data_fields["f_start"]) != 5:
+        data_fields["f_start"] = "0" + data_fields["f_start"]
+        print("\n*********added a '0' to the start of", data_fields["f_start"], ". was that right?\n")
     keys["f_start"] = data_fields["f_start"] + ":00-09:00"
+    if len(data_fields["f_stop"]) != 5:
+        data_fields["f_stop"] = "0" + data_fields["f_stop"]
+        print("\n*********added a '0' to the start of", data_fields["f_stop"], ". was that right?\n")
     keys["f_stop"] = data_fields["f_stop"] + ":00-09:00"
 
     dem_ct = 0
@@ -32,7 +38,7 @@ def mapper(keys, data_fields, people_info):
 
     if ortho_ct > 1:    ## honestly embarrassing way to handle some specific grammar
         keys["ortho_s"] = "s"              ## todo if mult of one sensor need to add s
-        keys["rgb_and_ortho"] = " and"     ##todo not inherently true
+        keys["rgb_and_ortho"] = " and"     ## todo not inherently true
     if dem_ct > 1:
         keys["dsm_s"] = "s"
 
@@ -63,8 +69,9 @@ def mapper(keys, data_fields, people_info):
             print("Who is ", person, "?????")
 
     if person_info["project_name"]:  ## TODO remove comma if no project name?
-        keys["pi_name"] += "as part of the '" + person_info["project_name"] + "' project"
-
+        keys["pi_name"] += "as part of the '" + person_info["project_name"] + "' project"  ## todo so this uses the narrative project description of the last person
+                                                                                           ## todo whereas the award information comes from the first pi
+                                                                                           ## todo in some ways this is useful but is also insider intel and you may prefer to specify
     keys["project_info"] = format.make_nsf_project(pis, people_info)
 
     team = data_fields["team"].split(" ")
@@ -81,6 +88,9 @@ def mapper(keys, data_fields, people_info):
         print("**********Dataset has the following flag ***", data_fields["flag"], "***")
     if ":" not in data_fields["f_start"] or ":" not in data_fields["f_stop"] or len(data_fields["f_start"]) != 5 or len(data_fields["f_stop"]) != 5:
         print("\n***********Time is formatted incorrectly. Thanks csv formatting. Please reformat to 24 hour HH:MM\n Start: ", (data_fields["f_start"]), " Stop: ", (data_fields["f_stop"]))
+
+
+
 
     return keys
 

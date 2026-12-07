@@ -38,6 +38,8 @@ def make_tfs_creators(initials): ## Rd and RF included as dataset creators by de
             "QW": ["Quentin Walker", "0714959883143746", "", "GIS and Remote Sensing Manager"],
             "SP": ["Sophia Parker", "4052078996786969", "https://orcid.org/0009-0004-7219-6628", "GIS and Remote Sensing Technician"],
             "AH": ["Abigail Haas", "9092033674650736", "", "GIS and Remote Sensing Technician"],
+            "JS": ["Jason Stuckey", "3592940282612940", "", "GIS and Remote Sensing Manager"],
+            "RB": ["Reyce Bogardus", "0548310050717482", "", "GIS and Remote Sensing Analyst"],
             }
 
     if initials in team:
@@ -68,19 +70,21 @@ def make_pi_creators(pi_dic):
 
 def make_nsf_project(pis, project_info):   ## TODO - not actually just NSF project, change
     main_proj = project_info[pis[0]] ## uses the project of the first pi listed
-    with open(os.path.join(cwd, "create_project.txt"), "r") as proj:
-        text = proj.read()
-        main_proj["people"] = ""
-        main_proj["fund_id"] = ""
-        if main_proj["funder_"] == 'NSF':
-            main_proj["funder_"] = "National Science Foundation"
-            main_proj["fund_id"] = "https://doi.org/10.13039/100000001"
-        main_proj["people"] = ""
-        for pi in pis:
-            main_proj["people"] += "<individualName>\n<givenName>" +project_info[pi]["First"]+"</givenName>\n<surName>"+project_info[pi]["Last"]+"</surName>\n</individualName>\n<role>" + project_info[pi]["Role"] + "</role>"
-        for key in main_proj:
-            text = text.replace(key, main_proj[key])
-    return text
+    if main_proj["funder_"] != "": ## TODO I think this worked, but confirm, and see if there's a classier way to do it
+        with open(os.path.join(cwd, "create_project.txt"), "r") as proj:
+            text = proj.read()
+            main_proj["people"] = ""
+            main_proj["fund_id"] = ""
+            if main_proj["funder_"] == 'NSF':
+                main_proj["funder_"] = "National Science Foundation"
+                main_proj["fund_id"] = "https://doi.org/10.13039/100000001"
+            main_proj["people"] = ""
+            for pi in pis:
+                main_proj["people"] += "<individualName>\n<givenName>" +project_info[pi]["First"]+"</givenName>\n<surName>"+project_info[pi]["Last"]+"</surName>\n</individualName>\n<role>" + project_info[pi]["Role"] + "</role>"
+            for key in main_proj:
+                text = text.replace(key, main_proj[key])
+        return text
+    return ""
 
 def gps_methodology(tif, method, ref):
     bases = {"TLK2": ["the TLK2 CORS station", [394474.177, 7615113.754]],
@@ -154,6 +158,6 @@ def describe_raster(fpath, tif, mica, dem_ct, ortho_ct):
         keys["txt"] = r"lib\rededge_mx_spatialRaster.txt"
         ortho_ct += 1
     if tif["bands"] not in [1, 3, 4, 6, 7] :  ##todo really what on earth am I catching with this wide net
-        print("Double-check the raster bands. This rasters has ", tif["bands"], "bands.")
+        print("Double-check the raster bands. This rasters has ", tif["bands"], "bands.")  ## todo consider making year-specific or consider if you rly wanna have ten thousand if and statements
 
     return keys, dem_ct, ortho_ct

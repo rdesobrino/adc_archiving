@@ -39,13 +39,14 @@ if  __name__ == "__main__":
     for dataset in fields_dic: ## populate a dictionary with metadata for each raster dataset
         fields_dic[dataset]["tifs"] = {}
         try:
+            print(fields_dic[dataset]["fprod"])
             fprod = fields_dic[dataset]["fprod"].replace('"','')
             for file in os.listdir(fprod):
                 file = os.path.join(fprod, file)
                 if file.upper().endswith('.TIF'):
                     fields_dic[dataset]["tifs"][file] = gdalinfo.get_gdal(file)  ## creates raster metadata file from gdal
-        except KeyError:
-            print("\n!!!!!!!!!! The process errored on the below line. Does it contain any data? Very respectfully, please review and reformat your csv!!!!!!!!!!\n", fields_dic[dataset])
+        except:
+            print("\n!!!!!!!!!! The process errored on the below line. Does it contain any data? Very respectfully, please review and reformat your csv, looking for a sneaky return at the end of the flag field!!!!!!!!!!\n\n", fields_dic[dataset])
             quit()
 
         with open(os.path.join(cwd, r"lib\adc_template_2026.xml"), "r") as template: ## TODO change to pcik tmeplate based on year?
