@@ -89,9 +89,6 @@ def mapper(keys, data_fields, people_info):
     if ":" not in data_fields["f_start"] or ":" not in data_fields["f_stop"] or len(data_fields["f_start"]) != 5 or len(data_fields["f_stop"]) != 5:
         print("\n***********Time is formatted incorrectly. Thanks csv formatting. Please reformat to 24 hour HH:MM\n Start: ", (data_fields["f_start"]), " Stop: ", (data_fields["f_stop"]))
 
-
-
-
     return keys
 
 

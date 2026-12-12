@@ -1,5 +1,6 @@
 from osgeo import gdal
 import os
+import subprocess
 
 os.chdir(os.path.split(os.path.abspath(__file__))[0])
 cwd = os.path.join(os.getcwd(), "info")
@@ -32,7 +33,6 @@ def get_hcs(info):
     elif hcs == "NAD83(2011) / UTM zone 5N":
         return "NAD_1983_UTM_Zone_5N"
     print("This file is in ", hcs, " and I am about to break your script over it.")
-    print(info)
     return hcs
 
 def get_res(info):
@@ -54,6 +54,25 @@ def get_cols(info):
     cols = cols.split("\n")[0].strip()
     return cols
 
+def cog_check(fpath): ## check if a raster meets Cloud Optimized GeoTiff requirements
+    command = r'python "C:\Users\rcdesobrino\Desktop\repos\ADC_archiving\adc_archiving\lib\validate_cloud_optimized_geotiff.py" ' + fpath + " --full-check=yes -q"
+    check = subprocess.call(command)
+    if check == 1:  ## TODO, this only catches errors, not warnings
+        command = r'python "C:\Users\rcdesobrino\Desktop\repos\ADC_archiving\adc_archiving\lib\validate_cloud_optimized_geotiff.py" ' + fpath + " --full-check=yes"
+        print('\n' + subprocess.call(command) + '\n')
+
+def micasense_max(fname, info):
+    if info.find("STATISTICS_MAXIMUM=") != -1:
+        positions = [i for i in range(len(info)) if info.startswith("STATISTICS_MAXIMUM=", i)]
+        for i in range(len(positions)):
+            max = info[positions[i]:].split('\n')[0]
+            max = max[len("STATISTICS_MAXIMUM="):]
+            if float(max) > 2 and len(positions) > 3:
+                print(max)
+                print(fname + " has a maximum band value higher than 1. Is it a Micasense ortho that needs to be divided by 32768?")
+    else:
+        print(fname + " does not have any statistics, so we did not check the Micasense values." )
+
 def get_gdal(tif_path):  ##
     name = os.path.basename(tif_path).split(".")[0]
     with open(os.path.join(cwd, name + "_gdalinfo.txt"), "w") as text:
@@ -67,5 +86,7 @@ def get_gdal(tif_path):  ##
     data["cols"] = get_cols(info)
     data["bobo"] = bobo(info)
     data["center"] = centroid(info)
+    cog_check(tif_path)
+    micasense_max(name, info) ##TODO only call if prior to some date? and Micasense camera?
     return data
 
